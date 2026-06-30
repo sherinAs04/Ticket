@@ -1,0 +1,80 @@
+<div class="dashboard">
+  <div class="dashboard__header">
+    <div>
+      <h1 class="dashboard__title">Support Tickets</h1>
+      <p class="dashboard__subtitle">Monitor, search, and review support tickets</p>
+    </div>
+  </div>
+
+  @if (state() === 'loading') {
+    <div class="state state--loading">
+      <span class="spinner"></span>
+      <span>Loading tickets…</span>
+    </div>
+  } @else if (state() === 'error') {
+    <div class="state state--error">
+      <span class="state__icon">⚠️</span>
+      <p>We couldn't load tickets. Make sure the mock API server is running on port 4000.</p>
+    </div>
+  } @else {
+    <app-summary-cards
+      [tickets]="tickets()"
+      [activeStatus]="statusFilter()"
+      (select)="onStatusChange($event)"
+    />
+
+    <div class="dashboard__toolbar">
+      <app-search-bar (search)="onSearch($event)" />
+      <app-status-filter [selected]="statusFilter()" (change)="onStatusChange($event)" />
+    </div>
+
+    <div class="dashboard__body">
+      <div class="dashboard__list">
+        <div class="dashboard__list-meta">
+          <span>
+            Showing {{ recentTickets().length }} of {{ filteredTickets().length }} ticket(s)
+          </span>
+          <a class="dashboard__viewall" routerLink="/tickets">View all tickets →</a>
+        </div>
+
+        @if (recentTickets().length > 0) {
+          <app-ticket-list
+            [tickets]="recentTickets()"
+            [selectedId]="selectedTicket()?.id ?? null"
+            (open)="openDetail($event)"
+          />
+          @if (hasMore()) {
+            <a class="dashboard__more" routerLink="/tickets">
+              View all {{ filteredTickets().length }} tickets →
+            </a>
+          }
+        } @else {
+          <div class="state state--empty">
+            <span class="state__icon">🔍</span>
+            <p>No tickets match your search or filter.</p>
+          </div>
+        }
+      </div>
+
+      <aside class="dashboard__aside">
+        <div class="dashboard__aside-inner">
+          <label class="dashboard__selector">
+            <span class="dashboard__selector-label">Preview AI for ticket</span>
+            <select
+              class="dashboard__selector-input"
+              [value]="selectedTicket()?.id ?? ''"
+              (change)="onPreviewSelect($event)"
+            >
+              <option value="">— Select a ticket —</option>
+              @for (ticket of recentTickets(); track ticket.id) {
+                <option [value]="ticket.id">{{ ticket.id }} · {{ ticket.title }}</option>
+              }
+            </select>
+          </label>
+
+          <app-ai-assistant-panel [ticket]="selectedTicket()" />
+        </div>
+      </aside>
+    </div>
+  }
+</div>

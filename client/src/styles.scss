@@ -1,0 +1,110 @@
+/* You can add global styles to this file, and also import other style files */
+
+/* Global styles and theming for the Ticket Dashboard. */
+
+:root,
+:root[data-theme='light'] {
+  --bg: #f1f5f9;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef2ff;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+
+  --status-open: #2563eb;
+  --status-open-bg: #dbeafe;
+  --status-progress: #d97706;
+  --status-progress-bg: #fef3c7;
+  --status-resolved: #16a34a;
+  --status-resolved-bg: #dcfce7;
+  --status-closed: #64748b;
+  --status-closed-bg: #e2e8f0;
+
+  --priority-low: #64748b;
+  --priority-medium: #2563eb;
+  --priority-high: #ea580c;
+  --priority-critical: #dc2626;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0b1120;
+  --bg-elevated: #111827;
+  --surface: #1e293b;
+  --surface-muted: #172033;
+  --border: #334155;
+  --border-strong: #475569;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+  --primary: #6366f1;
+  --primary-hover: #818cf8;
+  --primary-soft: #1e1b4b;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+
+  --status-open: #60a5fa;
+  --status-open-bg: #1e3a5f;
+  --status-progress: #fbbf24;
+  --status-progress-bg: #422006;
+  --status-resolved: #4ade80;
+  --status-resolved-bg: #14361f;
+  --status-closed: #94a3b8;
+  --status-closed-bg: #334155;
+
+  --priority-low: #94a3b8;
+  --priority-medium: #60a5fa;
+  --priority-high: #fb923c;
+  --priority-critical: #f87171;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

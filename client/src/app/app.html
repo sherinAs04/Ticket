@@ -1,0 +1,55 @@
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="topbar__logo">🎫</span>
+      <span class="topbar__title">Ticket Dashboard</span>
+    </div>
+
+    <nav class="topbar__nav">
+      <a routerLink="/dashboard" routerLinkActive="is-active" class="topbar__link">Dashboard</a>
+      <a routerLink="/tickets" routerLinkActive="is-active" class="topbar__link">All Tickets</a>
+      <a routerLink="/analytics" routerLinkActive="is-active" class="topbar__link">Analytics</a>
+    </nav>
+
+    <div class="topbar__actions">
+      <button
+        type="button"
+        class="icon-btn"
+        (click)="toggleTheme()"
+        [title]="isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+        [attr.aria-label]="isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+      >
+        {{ isDark() ? '☀️' : '🌙' }}
+      </button>
+
+      <div class="user-menu">
+        <button
+          type="button"
+          class="user-menu__trigger"
+          (click)="toggleMenu()"
+          [attr.aria-expanded]="menuOpen()"
+        >
+          <span class="avatar">{{ userName().charAt(0) }}</span>
+          <span class="user-menu__name">{{ userName() }}</span>
+          <span class="user-menu__caret">▾</span>
+        </button>
+
+        @if (menuOpen()) {
+          <div class="user-menu__dropdown">
+            <div class="user-menu__header">
+              <strong>{{ userName() }}</strong>
+              <span>Support Agent</span>
+            </div>
+            <button type="button" class="user-menu__item" (click)="logout()">
+              Logout
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

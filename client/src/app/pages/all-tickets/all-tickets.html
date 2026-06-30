@@ -1,0 +1,219 @@
+<div class="all-tickets">
+  <div class="all-tickets__header">
+    <div>
+      <h1 class="all-tickets__title">All Tickets</h1>
+      <p class="all-tickets__subtitle">Full ticket list with sortable columns</p>
+    </div>
+    <button type="button" class="btn btn--primary" (click)="openForm()">+ New Ticket</button>
+  </div>
+
+  @if (firstLoad() && state() === 'loading') {
+    <div class="state state--loading">
+      <span class="spinner"></span>
+      <span>Loading tickets…</span>
+    </div>
+  } @else if (firstLoad() && state() === 'error') {
+    <div class="state state--error">
+      <span class="state__icon">⚠️</span>
+      <p>We couldn't load tickets. Make sure the mock API server is running on port 4000.</p>
+    </div>
+  } @else {
+    <div class="all-tickets__toolbar">
+      <app-search-bar (search)="onSearch($event)" />
+      <span class="all-tickets__count">
+        @if (total() > 0) {
+          {{ rangeStart() }}–{{ rangeEnd() }} of {{ total() }} ticket(s)
+        } @else {
+          0 tickets
+        }
+        @if (refreshing()) {
+          <span class="all-tickets__refreshing">updating…</span>
+        }
+      </span>
+    </div>
+
+    @if (refreshError()) {
+      <div class="all-tickets__banner" role="alert">
+        ⚠️ Couldn't refresh the list. Showing the last loaded results. Check that the API server is running.
+      </div>
+    }
+
+    @if (tickets().length > 0) {
+      <div class="table-wrap" [class.is-refreshing]="refreshing()">
+        <table class="table">
+          <thead>
+            <tr>
+              @for (col of columns; track col.key) {
+                <th>
+                  <button type="button" class="table__sort" (click)="sortBy(col.key)">
+                    {{ col.label }}
+                    <span class="table__indicator">{{ sortIndicator(col.key) }}</span>
+                  </button>
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (ticket of tickets(); track ticket.id) {
+              <tr class="table__row" (click)="openDetail(ticket)">
+                <td class="table__id">{{ ticket.id }}</td>
+                <td class="table__title">{{ ticket.title }}</td>
+                <td><app-status-badge [value]="ticket.status" kind="status" /></td>
+                <td><app-status-badge [value]="ticket.priority" kind="priority" /></td>
+                <td>{{ ticket.assignedTo }}</td>
+                <td>{{ ticket.updatedAt | date: 'mediumDate' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="pager" aria-label="Pagination">
+        <button
+          type="button"
+          class="pager__btn"
+          (click)="prevPage()"
+          [disabled]="page() === 1"
+        >
+          ‹ Prev
+        </button>
+
+        <div class="pager__pages">
+          @for (n of pageNumbers(); track n) {
+            <button
+              type="button"
+              class="pager__page"
+              [class.is-active]="n === page()"
+              (click)="goToPage(n)"
+            >
+              {{ n }}
+            </button>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="pager__btn"
+          (click)="nextPage()"
+          [disabled]="page() === totalPages()"
+        >
+          Next ›
+        </button>
+      </nav>
+    } @else {
+      <div class="state state--empty">
+        <span class="state__icon">🔍</span>
+        <p>No tickets match your search.</p>
+      </div>
+    }
+  }
+</div>
+
+@if (showForm()) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal__head">
+        <h2 class="modal__title">New Ticket</h2>
+        <button type="button" class="modal__close" (click)="closeForm()" aria-label="Close">✕</button>
+      </div>
+
+      <form class="form" (ngSubmit)="submitForm()">
+        <label class="field">
+          <span class="field__label">Title *</span>
+          <input
+            class="field__input"
+            type="text"
+            [ngModel]="form().title"
+            (ngModelChange)="updateField('title', $event)"
+            name="title"
+            placeholder="Short summary of the issue"
+            autocomplete="off"
+          />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Description *</span>
+          <textarea
+            class="field__input field__textarea"
+            [ngModel]="form().description"
+            (ngModelChange)="updateField('description', $event)"
+            name="description"
+            rows="4"
+            placeholder="Describe the problem in detail"
+          ></textarea>
+        </label>
+
+        <div class="form__row">
+          <label class="field">
+            <span class="field__label">Status</span>
+            <select
+              class="field__input"
+              [ngModel]="form().status"
+              (ngModelChange)="updateField('status', $event)"
+              name="status"
+            >
+              @for (status of statuses; track status) {
+                <option [value]="status">{{ status }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field__label">Priority</span>
+            <select
+              class="field__input"
+              [ngModel]="form().priority"
+              (ngModelChange)="updateField('priority', $event)"
+              name="priority"
+            >
+              @for (priority of priorities; track priority) {
+                <option [value]="priority">{{ priority }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <div class="form__row">
+          <label class="field">
+            <span class="field__label">Assignee</span>
+            <input
+              class="field__input"
+              type="text"
+              [ngModel]="form().assignedTo"
+              (ngModelChange)="updateField('assignedTo', $event)"
+              name="assignedTo"
+              placeholder="Unassigned"
+              autocomplete="off"
+            />
+          </label>
+
+          <label class="field">
+            <span class="field__label">Requester</span>
+            <input
+              class="field__input"
+              type="text"
+              [ngModel]="form().requesterName"
+              (ngModelChange)="updateField('requesterName', $event)"
+              name="requesterName"
+              placeholder="Internal"
+              autocomplete="off"
+            />
+          </label>
+        </div>
+
+        @if (formError()) {
+          <p class="form__error">{{ formError() }}</p>
+        }
+
+        <div class="form__actions">
+          <button type="button" class="btn btn--ghost" (click)="closeForm()" [disabled]="saving()">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn--primary" [disabled]="saving()">
+            {{ saving() ? 'Creating…' : 'Create Ticket' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

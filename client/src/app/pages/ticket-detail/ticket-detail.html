@@ -1,0 +1,200 @@
+<div class="detail">
+  <button type="button" class="detail__back" (click)="goBack()">← Back</button>
+
+  @if (state() === 'loading') {
+    <div class="state state--loading">
+      <span class="spinner"></span>
+      <span>Loading ticket…</span>
+    </div>
+  } @else if (state() === 'error' || !ticket()) {
+    <div class="state state--error">
+      <span class="state__icon">⚠️</span>
+      <p>This ticket could not be found.</p>
+      <button type="button" class="detail__link" (click)="goBack()">Go back</button>
+    </div>
+  } @else {
+    <div class="detail__grid">
+      <article class="detail__main">
+        <header class="detail__header">
+          <span class="detail__id">{{ ticket()!.id }}</span>
+          <h1 class="detail__title">{{ ticket()!.title }}</h1>
+          <div class="detail__badges">
+            <app-status-badge [value]="ticket()!.status" kind="status" />
+            <app-status-badge [value]="ticket()!.priority" kind="priority" />
+          </div>
+          <button type="button" class="detail__edit" (click)="openEdit()">✎ Edit ticket</button>
+        </header>
+
+        <section class="detail__section">
+          <h2 class="detail__section-title">Description</h2>
+          <p class="detail__description">{{ ticket()!.description }}</p>
+        </section>
+
+        <section class="detail__section">
+          <h2 class="detail__section-title">Details</h2>
+          <dl class="detail__meta">
+            <div>
+              <dt>Assigned To</dt>
+              <dd>{{ ticket()!.assignedTo }}</dd>
+            </div>
+            <div>
+              <dt>Requester</dt>
+              <dd>{{ ticket()!.requesterName }}</dd>
+            </div>
+            <div>
+              <dt>Created</dt>
+              <dd>{{ ticket()!.createdAt | date: 'medium' }}</dd>
+            </div>
+            <div>
+              <dt>Last Updated</dt>
+              <dd>{{ ticket()!.updatedAt | date: 'medium' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        @if (ticket()!.tags?.length) {
+          <section class="detail__section">
+            <h2 class="detail__section-title">Tags</h2>
+            <div class="detail__tags">
+              @for (tag of ticket()!.tags; track tag) {
+                <span class="detail__tag">{{ tag }}</span>
+              }
+            </div>
+          </section>
+        }
+
+        <section class="detail__section">
+          <h2 class="detail__section-title">Activity</h2>
+          @if (ticket()!.comments?.length) {
+            <ul class="detail__activity">
+              @for (comment of ticket()!.comments; track comment.createdAt) {
+                <li class="detail__activity-item">
+                  <div class="detail__activity-head">
+                    <strong>{{ comment.author }}</strong>
+                    <span>{{ comment.createdAt | date: 'medium' }}</span>
+                  </div>
+                  <p>{{ comment.message }}</p>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="detail__empty">No activity recorded for this ticket yet.</p>
+          }
+        </section>
+      </article>
+
+      <aside class="detail__aside">
+        <app-ai-assistant-panel [ticket]="ticket()" />
+      </aside>
+    </div>
+  }
+</div>
+
+@if (showForm() && form()) {
+  <div class="modal-backdrop" (click)="closeEdit()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal__head">
+        <h2 class="modal__title">Edit Ticket</h2>
+        <button type="button" class="modal__close" (click)="closeEdit()" aria-label="Close">✕</button>
+      </div>
+
+      <form class="form" (ngSubmit)="submitEdit()">
+        <label class="field">
+          <span class="field__label">Title *</span>
+          <input
+            class="field__input"
+            type="text"
+            [ngModel]="form()!.title"
+            (ngModelChange)="updateField('title', $event)"
+            name="title"
+            placeholder="Short summary of the issue"
+            autocomplete="off"
+          />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Description *</span>
+          <textarea
+            class="field__input field__textarea"
+            [ngModel]="form()!.description"
+            (ngModelChange)="updateField('description', $event)"
+            name="description"
+            rows="4"
+            placeholder="Describe the problem in detail"
+          ></textarea>
+        </label>
+
+        <div class="form__row">
+          <label class="field">
+            <span class="field__label">Status</span>
+            <select
+              class="field__input"
+              [ngModel]="form()!.status"
+              (ngModelChange)="updateField('status', $event)"
+              name="status"
+            >
+              @for (status of statuses; track status) {
+                <option [value]="status">{{ status }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field__label">Priority</span>
+            <select
+              class="field__input"
+              [ngModel]="form()!.priority"
+              (ngModelChange)="updateField('priority', $event)"
+              name="priority"
+            >
+              @for (priority of priorities; track priority) {
+                <option [value]="priority">{{ priority }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <div class="form__row">
+          <label class="field">
+            <span class="field__label">Assignee</span>
+            <input
+              class="field__input"
+              type="text"
+              [ngModel]="form()!.assignedTo"
+              (ngModelChange)="updateField('assignedTo', $event)"
+              name="assignedTo"
+              placeholder="Unassigned"
+              autocomplete="off"
+            />
+          </label>
+
+          <label class="field">
+            <span class="field__label">Requester</span>
+            <input
+              class="field__input"
+              type="text"
+              [ngModel]="form()!.requesterName"
+              (ngModelChange)="updateField('requesterName', $event)"
+              name="requesterName"
+              placeholder="Internal"
+              autocomplete="off"
+            />
+          </label>
+        </div>
+
+        @if (formError()) {
+          <p class="form__error">{{ formError() }}</p>
+        }
+
+        <div class="form__actions">
+          <button type="button" class="btn btn--ghost" (click)="closeEdit()" [disabled]="saving()">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn--primary" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : 'Save Changes' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,54 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Status colors */
+.badge--status[data-value='Open'] {
+  color: var(--status-open);
+  background: var(--status-open-bg);
+}
+.badge--status[data-value='In Progress'] {
+  color: var(--status-progress);
+  background: var(--status-progress-bg);
+}
+.badge--status[data-value='Resolved'] {
+  color: var(--status-resolved);
+  background: var(--status-resolved-bg);
+}
+.badge--status[data-value='Closed'] {
+  color: var(--status-closed);
+  background: var(--status-closed-bg);
+}
+
+/* Priority colors (dot + text) */
+.badge--priority {
+  background: transparent;
+  padding-left: 0;
+}
+.badge--priority::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.badge--priority[data-value='Low'] {
+  color: var(--priority-low);
+}
+.badge--priority[data-value='Medium'] {
+  color: var(--priority-medium);
+}
+.badge--priority[data-value='High'] {
+  color: var(--priority-high);
+}
+.badge--priority[data-value='Critical'] {
+  color: var(--priority-critical);
+}

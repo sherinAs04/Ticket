@@ -1,0 +1,22 @@
+{
+  "name": "ticket-dashboard-server",
+  "version": "1.0.0",
+  "description": "Lightweight Express mock API server for the Ticket Dashboard",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "ticket",
+    "dashboard",
+    "mock",
+    "express"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}

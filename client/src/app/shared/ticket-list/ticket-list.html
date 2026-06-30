@@ -1,0 +1,43 @@
+<div class="ticket-table" role="table" aria-label="Tickets">
+  <div class="ticket-table__head" role="row">
+    <span role="columnheader">ID</span>
+    <span role="columnheader">Title</span>
+    <span role="columnheader">Status</span>
+    <span role="columnheader">Priority</span>
+    <span role="columnheader">Assignee</span>
+    <span role="columnheader">Updated</span>
+  </div>
+
+  @for (ticket of tickets(); track ticket.id) {
+    <button
+      type="button"
+      class="ticket-row"
+      [class.ticket-row--active]="ticket.id === selectedId()"
+      role="row"
+      (click)="open.emit(ticket)"
+    >
+      <span class="ticket-row__id" data-label="ID" role="cell">{{ ticket.id }}</span>
+
+      <span class="ticket-row__title" data-label="Title" role="cell">
+        <span class="ticket-row__title-text">{{ ticket.title }}</span>
+        <span class="ticket-row__desc">{{ ticket.description }}</span>
+      </span>
+
+      <span data-label="Status" role="cell">
+        <app-status-badge [value]="ticket.status" kind="status" />
+      </span>
+
+      <span data-label="Priority" role="cell">
+        <app-status-badge [value]="ticket.priority" kind="priority" />
+      </span>
+
+      <span class="ticket-row__assignee" data-label="Assignee" role="cell">
+        {{ ticket.assignedTo }}
+      </span>
+
+      <span class="ticket-row__updated" data-label="Updated" role="cell">
+        {{ ticket.updatedAt | date: 'mediumDate' }}
+      </span>
+    </button>
+  }
+</div>

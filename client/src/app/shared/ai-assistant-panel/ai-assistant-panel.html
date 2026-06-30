@@ -1,0 +1,51 @@
+<section class="ai-panel" aria-label="AI Assistant">
+  <header class="ai-panel__header">
+    <span class="ai-panel__icon">🤖</span>
+    <div>
+      <h3 class="ai-panel__title">AI Assistant</h3>
+      <p class="ai-panel__subtitle">Mock AI suggestions for the selected ticket</p>
+    </div>
+  </header>
+
+  @if (!ticket()) {
+    <div class="ai-panel__placeholder">
+      <span class="ai-panel__placeholder-icon">💡</span>
+      <p>Select a ticket to get AI-powered suggestions.</p>
+    </div>
+  } @else {
+    <div class="ai-panel__context">
+      <span class="ai-panel__context-id">{{ ticket()!.id }}</span>
+      <span class="ai-panel__context-title">{{ ticket()!.title }}</span>
+    </div>
+
+    <div class="ai-panel__actions">
+      @for (item of actions; track item.action) {
+        <button
+          type="button"
+          class="ai-panel__action"
+          [disabled]="loading()"
+          [class.ai-panel__action--active]="activeAction() === item.action"
+          (click)="run(item.action)"
+        >
+          <span>{{ item.icon }}</span>
+          {{ item.label }}
+        </button>
+      }
+    </div>
+
+    <div class="ai-panel__output">
+      @if (loading()) {
+        <div class="ai-panel__loading">
+          <span class="spinner"></span>
+          <span>Generating response…</span>
+        </div>
+      } @else if (error()) {
+        <p class="ai-panel__error">{{ error() }}</p>
+      } @else if (response()) {
+        <pre class="ai-panel__response">{{ response() }}</pre>
+      } @else {
+        <p class="ai-panel__hint">Choose an action above to generate a response.</p>
+      }
+    </div>
+  }
+</section>
